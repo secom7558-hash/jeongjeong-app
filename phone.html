@@ -311,7 +311,9 @@ function start(){
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&pw()&&D&&$('#mn'))load().then(draw)});
 start();
-if('serviceWorker' in navigator){/* 폰 보기는 항상 새로 받아서 보여 주므로 서비스 워커는 쓰지 않습니다 */}
+/* 새 버전 자동 확인: 서버의 파일 표시(ETag)가 지난번과 다르면 한 번 새로 불러옵니다 */
+(function(){try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.headers.get('etag')||r.headers.get('last-modified');if(!t)return;var o=localStorage.getItem('ph-ver');localStorage.setItem('ph-ver',t);
+  if(o&&o!==t&&!/[?&]v=/.test(location.search))location.replace(location.pathname+'?v='+Date.now())}).catch(function(){})}catch(e){}})();
 </script>
 </body>
 </html>
