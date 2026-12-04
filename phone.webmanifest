@@ -1,0 +1,1 @@
+{"name":"조형 보기","short_name":"조형 보기","start_url":"./phone.html","scope":"./","display":"standalone","background_color":"#faf9f6","theme_color":"#ffffff","icons":[{"src":"phone-192.png","sizes":"192x192","type":"image/png"},{"src":"phone-512.png","sizes":"512x512","type":"image/png"}]}

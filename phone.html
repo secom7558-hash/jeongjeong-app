@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="조형 보기">
+<link rel="manifest" href="phone.webmanifest">
+<link rel="apple-touch-icon" href="phone-180.png">
+<title>조형 보기</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--ink:#16253b;--mute:#6b7585;--line:#d9d5cb;--head:#f3f1ea;--acc:#002c5f;--s1:#9dc3e6;--s3:#f4b183;--red:#c0392b;--fs-s:13px;--fs-m:15px;--fs-b:17px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all}
+body{padding-bottom:env(safe-area-inset-bottom)}
+input,button{font:inherit}
+input{font-size:16px!important}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 14px 0}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.brand .lg{font-size:11px;letter-spacing:.06em;color:var(--mute);font-weight:700}.brand .lg b{color:var(--acc)}
+.brand .tt{font-size:var(--fs-b);font-weight:800}
+.brand button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:var(--fs-s);color:var(--acc)}
+nav{display:flex;margin:6px -14px 0}
+nav button{flex:1;border:0;background:none;padding:10px 0 9px;font-size:var(--fs-m);color:var(--mute);border-bottom:3px solid transparent;font-weight:600}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:800}
+main{max-width:720px;margin:0 auto;padding:12px 14px 40px}
+.stamp{text-align:center;color:var(--mute);font-size:12px;margin:14px 0 0}
+.stamp.bad{color:var(--red);font-weight:700}
+/* 암호 */
+.gate{max-width:360px;margin:70px auto;padding:0 20px;text-align:center}
+.gate h1{font-size:20px;margin:0 0 6px}.gate p{color:var(--mute);font-size:var(--fs-s);margin:0 0 18px}
+.gate input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;text-align:center;background:#fff;margin-bottom:10px}
+.gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}
+.gate .err{color:var(--red);font-size:var(--fs-s);min-height:20px;margin-top:10px}
+/* 날짜 줄 */
+.wk{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.wk .nv{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:40px;color:var(--acc);font-size:16px}
+.wk .td{border:1px solid var(--line);background:#fff;border-radius:8px;height:40px;padding:0 10px;color:var(--acc);font-size:var(--fs-s);font-weight:700}
+.days{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dc{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 0 4px;text-align:center;line-height:1.25}
+.dc small{display:block;font-size:11px;color:var(--mute)}
+.dc b{font-size:var(--fs-m)}
+.dc.sun small,.dc.sun b{color:var(--red)}
+.dc.today{border-color:var(--acc)}
+.dc.sel{background:var(--acc);border-color:var(--acc)}.dc.sel small,.dc.sel b{color:#fff}
+.dc i{display:block;height:5px;margin-top:1px}.dc i:after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:0}.dc.has i:after{opacity:1}.dc.sel i:after{background:#fff}
+.dh{font-size:var(--fs-b);font-weight:800;margin:4px 0 10px}.dh.sun{color:var(--red)}
+.none{color:var(--mute);text-align:center;padding:30px 0;font-size:var(--fs-m)}
+/* 조형현황 카드 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ch{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--head);border-bottom:1px solid var(--line)}
+.sh{font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;color:#16253b;background:#e3e0d6}
+.sh.k1{background:var(--s1)}.sh.k3{background:var(--s3)}
+.ch .kd{color:var(--mute);font-size:var(--fs-s)}.ch .cu{font-weight:800;font-size:var(--fs-b)}
+.sec{padding:8px 12px 2px}
+.sec+.sec{border-top:1px dashed var(--line)}
+.sec h4{margin:0 0 4px;font-size:12px;color:var(--acc);letter-spacing:.04em}
+.kv{display:flex;gap:10px;padding:2px 0 6px;font-size:var(--fs-m);line-height:1.4}
+.kv span{flex:0 0 72px;color:var(--mute);font-size:var(--fs-s);padding-top:1px}
+.kv div{flex:1;white-space:pre-wrap}
+.empty{padding:10px 12px;color:var(--mute);font-size:var(--fs-s)}
+/* 조형계획 */
+.pl{margin-bottom:12px}
+.pl h3{margin:0;padding:8px 12px;font-size:var(--fs-m);border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0}
+.pl h3.a{background:#dcebf7}.pl h3.c{background:#fbe4d3}
+.pl .bd{background:#fff;border:1px solid var(--line);border-radius:0 0 12px 12px;padding:4px 12px}
+.pl .it{padding:7px 0;font-size:var(--fs-m);line-height:1.45;white-space:pre-wrap;border-top:1px dashed var(--line)}.pl .it:first-child{border-top:0}
+.pl .none{padding:12px 0;font-size:var(--fs-s)}
+.offday{background:#f1f0ec;border-radius:12px;padding:20px;text-align:center;color:var(--mute)}
+/* 일정 */
+.dg{margin:14px 0 6px;font-size:var(--fs-s);font-weight:800;color:var(--acc)}.dg.sun{color:var(--red)}.dg.today:after{content:" · 오늘";font-weight:700}
+.ev{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:9px 12px;margin-bottom:6px}
+.ev.done{opacity:.5}.ev.done .t{text-decoration:line-through}
+.ev .tm{flex:0 0 74px;font-size:var(--fs-s);color:var(--mute);padding-top:1px}
+.ev .t{font-size:var(--fs-m);font-weight:700;line-height:1.35}
+.ev .sub{font-size:var(--fs-s);color:var(--mute);margin-top:2px;white-space:pre-wrap}
+.rg{display:flex;gap:6px;margin-bottom:6px}.rg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:var(--fs-s);color:var(--mute)}.rg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var SB='https://yszclwgnkkqlhvgempbe.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzemNsd2dua2txbGh2Z2VtcGJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4ODMwMzMsImV4cCI6MjEwNzQ1OTAzM30.YonB7C62zQQx1cZkvS_A__OgNEV7qR0sQnohVB2rkhc';
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return iso(d)}
+function diffD(a,b){return Math.round((pd(b)-pd(a))/864e5)}
+function monOf(s){var d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
+var WD=['일','월','화','수','목','금','토'];
+function wdOf(s){return WD[pd(s).getDay()]}
+var S={tab:'jh',day:iso(new Date()),range:14},D=null,ERR='';
+try{var u=JSON.parse(localStorage.getItem('ph-ui')||'null');if(u&&u.tab)S.tab=u.tab}catch(e){}
+function saveUi(){try{localStorage.setItem('ph-ui',JSON.stringify({tab:S.tab}))}catch(e){}}
+function pw(){try{return localStorage.getItem('ph-pw')||''}catch(e){return ''}}
+
+/* ---------- 서버 ---------- */
+function rpc(fn,body){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function load(){
+  return rpc('home_get',{p_pass:pw()}).then(function(r){
+    if(r===null){try{localStorage.removeItem('ph-pw')}catch(e){}D=null;ERR='암호가 맞지 않습니다';return}
+    D=r;ERR='';try{localStorage.setItem('ph-cache',JSON.stringify(r))}catch(e){}
+  }).catch(function(){
+    ERR='인터넷에 연결되지 않아 마지막으로 받은 내용을 보여 드립니다';
+    try{D=JSON.parse(localStorage.getItem('ph-cache')||'null')}catch(e){D=null}
+  });
+}
+function get(k){return D&&D[k]?D[k].d:null}
+function stampText(){
+  var t=0;if(D)['sched','weeks','plan'].forEach(function(k){if(D[k]&&D[k].t){var x=Date.parse(D[k].t);if(x>t)t=x}});
+  if(!t)return '아직 올라온 내용이 없습니다';
+  var d=new Date(t);return '회사 PC에서 올린 시각 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+pad(d.getHours())+':'+pad(d.getMinutes())
+}
+
+/* ---------- 화면 ---------- */
+function gate(msg){
+  $('#app').innerHTML='<div class="gate"><h1>조형 보기</h1><p>HYUNDAI IMC 중공업팀 · 개인용<br>암호를 한 번 입력하면 이 폰에 기억됩니다</p>'+
+   '<input type="password" id="gp" placeholder="암호" autocomplete="current-password"><button id="gb">열기</button><div class="err" id="ge">'+esc(msg||'')+'</div></div>';
+  function go(){var v=$('#gp').value;if(!v)return;try{localStorage.setItem('ph-pw',v)}catch(e){}$('#ge').textContent='확인 중입니다…';start()}
+  $('#gb').onclick=go;$('#gp').onkeydown=function(e){if(e.key==='Enter')go()};
+}
+function shell(){
+  $('#app').innerHTML='<header><div class="brand"><span class="lg">HYUNDAI <b>IMC</b> 중공업팀</span><button id="rf">새로고침</button></div>'+
+   '<nav><button data-t="cal">일정</button><button data-t="jh">조형현황</button><button data-t="jp">조형계획</button></nav></header><main id="mn"></main>';
+  $('#rf').onclick=function(){$('#rf').textContent='…';load().then(function(){if(!D&&!pw())return gate(ERR);draw();$('#rf').textContent='새로고침'})};
+  document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.t;saveUi();draw();window.scrollTo(0,0)}});
+}
+function draw(){
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===S.tab)});
+  var h=S.tab==='cal'?viewCal():S.tab==='jh'?viewJh():viewJp();
+  $('#mn').innerHTML=h+'<div class="stamp'+(ERR?' bad':'')+'">'+esc(ERR||stampText())+'</div>';
+  bind();
+}
+function bind(){
+  document.querySelectorAll('[data-d]').forEach(function(e){e.onclick=function(){S.day=e.dataset.d;draw()}});
+  document.querySelectorAll('[data-wk]').forEach(function(e){e.onclick=function(){S.day=addD(S.day,7*(+e.dataset.wk));draw()}});
+  var t=$('#today');if(t)t.onclick=function(){S.day=iso(new Date());draw()};
+  document.querySelectorAll('[data-r]').forEach(function(e){e.onclick=function(){S.range=+e.dataset.r;draw()}});
+}
+function weekBar(has){
+  var m=monOf(S.day),td=iso(new Date()),h='<div class="wk"><button class="nv" data-wk="-1" aria-label="지난주">‹</button><div class="days">';
+  for(var i=0;i<7;i++){var d=addD(m,i),c='dc'+(d===S.day?' sel':'')+(d===td?' today':'')+(pd(d).getDay()===0?' sun':'')+(has&&has(d)?' has':'');
+    h+='<button class="'+c+'" data-d="'+d+'" style="font:inherit"><small>'+WD[pd(d).getDay()]+'</small><b>'+pd(d).getDate()+'</b><i></i></button>'}
+  return h+'</div><button class="nv" data-wk="1" aria-label="다음주">›</button><button class="td" id="today">오늘</button></div>'+
+    '<div class="dh'+(pd(S.day).getDay()===0?' sun':'')+'">'+(pd(S.day).getMonth()+1)+'월 '+pd(S.day).getDate()+'일 ('+wdOf(S.day)+')</div>';
+}
+
+/* ---------- 조형현황 ---------- */
+var GROUPS=[
+ ['조형',[['하형','hd','hn'],['상형(상)','s1','s1n'],['상형(하)','s2','s2n'],['E/C','ec'],['조형','jp','jpb'],['사용','cu','cub']]],
+ ['주입컵',[['청소','cl'],['믹스지','mx'],['흑연','gr'],['해체','hm']]],
+ ['탈사',[['하형','d1'],['상형','d2'],['열연 E/C','d3'],['슬리브 E/C','d4'],['초대형 E/C','d5']]],
+ ['합형이동',[['하형','m1'],['상형','m2'],['열연 E/C','m3'],['슬리브 E/C','m4']]]
+];
+function rowsOn(date){
+  var W=get('weeks');if(!W)return null;var out=[],seen=false;
+  Object.keys(W).sort().forEach(function(m){var rs=W[m]&&W[m][date];if(rs&&rs.length){rs.forEach(function(r){if(r&&(r.k||r.c1))out.push(r)});seen=true}});
+  return out;
+}
+function v(r,k){return String(r[k]==null?'':r[k]).trim()}
+function viewJh(){
+  var rows=rowsOn(S.day);
+  var bar=weekBar(function(d){var x=rowsOn(d);return x&&x.length});
+  if(rows===null)return bar+'<div class="none">아직 올라온 내용이 없습니다.<br>회사 PC 업무홈에서 「백업 ▾」 메뉴의 폰 연결을 켜 주세요.</div>';
+  if(!rows.length)return bar+'<div class="none">이 날 조형현황 기록이 없습니다.</div>';
+  return bar+rows.map(function(r){
+    var bg=r.bg&&r.bg.c1,k=bg==='#9dc3e6'?'k1':bg==='#f4b183'?'k3':'',sn=k==='k1'?'1근':k==='k3'?'3근':'';
+    var h='<div class="card"><div class="ch">'+(sn?'<span class="sh '+k+'">'+sn+'</span>':'')+'<span class="kd">'+esc(r.k||'')+'</span><span class="cu">'+esc(r.c1||'')+'</span></div>',any=false;
+    GROUPS.forEach(function(g){
+      var items=g[1].map(function(f){
+        var a=v(r,f[1]),b=f[2]?v(r,f[2]):'';if(!a&&!b)return '';
+        var txt;if(f[1]==='hd'||f[1]==='s1'||f[1]==='s2')txt=[a,b?'No '+b:''].filter(Boolean).join('  ·  ');
+        else txt=[a,b].filter(Boolean).join('\n');
+        return '<div class="kv"><span>'+esc(f[0])+'</span><div>'+esc(txt.replace(/\(([13])근\)/g,' ($1근)'))+'</div></div>'}).join('');
+      if(items){any=true;h+='<div class="sec"><h4>'+g[0]+'</h4>'+items+'</div>'}
+    });
+    if(!any)h+='<div class="empty">적힌 내용이 없습니다.</div>';
+    return h+'</div>'}).join('');
+}
+
+/* ---------- 조형계획 ---------- */
+function viewJp(){
+  var P=get('plan'),bar=weekBar(function(d){var r=P&&P.days&&P.days[d];return r&&['a','c'].some(function(s){return (r[s]||[]).some(function(x){return String(x||'').trim()})})});
+  if(!P)return bar+'<div class="none">아직 올라온 내용이 없습니다.<br>회사 PC 업무홈에서 「백업 ▾」 메뉴의 폰 연결을 켜 주세요.</div>';
+  if(P.off&&P.off[S.day])return bar+'<div class="offday">근무 없는 날입니다</div>';
+  var r=(P.days&&P.days[S.day])||{};
+  return bar+[['a','1근'],['c','3근']].map(function(s){
+    var items=(r[s[0]]||[]).map(function(x,i){return String(x||'').trim()}).filter(Boolean);
+    var fc=(r.fc&&r.fc[s[0]])||[];
+    var arr=(r[s[0]]||[]).map(function(x,i){return {t:String(x||'').trim(),c:fc[i]||''}}).filter(function(o){return o.t});
+    return '<div class="pl"><h3 class="'+s[0]+'">'+s[1]+'</h3><div class="bd">'+(arr.length?arr.map(function(o){return '<div class="it"'+(o.c?' style="color:'+esc(o.c)+';font-weight:700"':'')+'>'+esc(o.t)+'</div>'}).join(''):'<div class="none">계획이 없습니다.</div>')+'</div></div>'}).join('');
+}
+
+/* ---------- 일정 ---------- */
+var CATS={'회의':'#9dc3e6','회사일정':'#f4b183','교육':'#b7e08a','출장':'#d5b8ea','휴가':'#f4a6a0','점검·보수':'#ffd966','기타':'#d0d4d9'};
+var SHIFTS=['1근','2근','3근','상주'];
+function spanOf(e){return e.end&&e.end>e.date?diffD(e.date,e.end):0}
+function occursOn(e,s){
+  var len=spanOf(e);
+  for(var back=0;back<=len;back++){
+    var st=addD(s,-back);if(st<e.date)break;
+    if(e.until&&st>e.until)continue;
+    if(st===e.date)return st;
+    if(!e.rep)continue;
+    var a=pd(e.date),b=pd(st);
+    if(e.rep==='w'&&diffD(e.date,st)%7===0)return st;
+    if(e.rep==='m'&&a.getDate()===b.getDate())return st;
+    if(e.rep==='y'&&a.getDate()===b.getDate()&&a.getMonth()===b.getMonth())return st;
+  }
+  return null;
+}
+function timeText(e){if(e.allDay)return '종일';if(e.shift)return e.shift;return (e.start||'')+(e.fin?'~'+e.fin:'')}
+function sortKey(e){return e.allDay?'':e.shift?' '+SHIFTS.indexOf(e.shift):e.start||''}
+function viewCal(){
+  var C=get('sched'),tabs='<div class="rg">'+[[7,'일주일'],[14,'2주'],[31,'한 달']].map(function(a){return '<button data-r="'+a[0]+'"'+(S.range===a[0]?' class="on"':'')+'>'+a[1]+'</button>'}).join('')+'</div>';
+  if(!C||!C.events)return tabs+'<div class="none">아직 올라온 내용이 없습니다.<br>회사 PC 업무홈에서 「백업 ▾」 메뉴의 폰 연결을 켜 주세요.</div>';
+  var td=iso(new Date()),h='',n=0;
+  for(var i=0;i<S.range;i++){
+    var d=addD(td,i);
+    var ev=C.events.map(function(e){var st=occursOn(e,d);return st?{e:e,st:st}:null}).filter(Boolean)
+      .sort(function(a,b){var x=sortKey(a.e),y=sortKey(b.e);return x<y?-1:x>y?1:String(a.e.title).localeCompare(b.e.title)});
+    if(!ev.length)continue;n+=ev.length;
+    h+='<div class="dg'+(pd(d).getDay()===0?' sun':'')+(i===0?' today':'')+'">'+(pd(d).getMonth()+1)+'월 '+pd(d).getDate()+'일 ('+wdOf(d)+')</div>';
+    ev.forEach(function(o){var e=o.e,dn=!!(e.done&&e.done[o.st]);
+      var sub=[e.place,e.who,e.memo].filter(Boolean).join(' · ');
+      var span=spanOf(e)?'~'+(pd(addD(o.st,spanOf(e))).getMonth()+1)+'/'+pd(addD(o.st,spanOf(e))).getDate():'';
+      h+='<div class="ev'+(dn?' done':'')+'" style="--c:'+(CATS[e.cat]||'#d0d4d9')+'"><div class="tm">'+esc(timeText(e))+'</div><div><div class="t">'+(dn?'✓ ':'')+esc(e.title)+(span?' <small style="color:var(--mute);font-weight:400">'+esc(span)+'</small>':'')+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div></div>'});
+  }
+  return tabs+(n?h:'<div class="none">이 기간에 일정이 없습니다.</div>');
+}
+
+/* ---------- 시작 ---------- */
+function start(){
+  if(!pw())return gate('');
+  if(!$('#mn'))$('#app').innerHTML='<div class="none">불러오는 중입니다…</div>';
+  load().then(function(){
+    if(!D&&!pw())return gate(ERR);
+    shell();draw();
+  });
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&pw()&&D&&$('#mn'))load().then(draw)});
+start();
+if('serviceWorker' in navigator){/* 폰 보기는 항상 새로 받아서 보여 주므로 서비스 워커는 쓰지 않습니다 */}
+</script>
+</body>
+</html>
